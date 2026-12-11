@@ -113,6 +113,18 @@ server's own subtree is stopped; each pid is re-checked right before every signa
 any listening node/python/ruby/php/bun/deno process started from a project as a dev server, so a
 Jupyter or a local model server can show up — that's why `reap` is a dry run until you pass `--yes`.
 
+## Field results
+
+Three weeks of real use with Claude Code agents on one developer laptop (macOS, ~20 sessions, ~160 `devsnooze run` launches):
+
+- Before: 15 forgotten dev servers held 19.1 GB; swap was 24.4 GB. After one `reap`/`stop` pass: 1.7 GB and 10.0 GB.
+- Agents that used to start bare `next dev` / `vite` / `uvicorn --reload` (41 launches in the 18 days before) did so 7 times in the
+  3 weeks after, mostly sessions started before the guard hook was active, plus subagents.
+- Later `ps` snapshots show 1–7 servers and 0.1–3 GB in total, several of them `sleeping`.
+- Cost: a cold start of 12–17 s on a large Next.js app, then ~5 s per new page. One port clash with other local services (see Limits).
+
+This is observational, not a controlled experiment, and part of the first drop is the one-time cleanup.
+
 ## Limits
 
 - The proxy listens on all interfaces, like dev servers do by default — anyone on your network who can
@@ -120,6 +132,8 @@ Jupyter or a local model server can show up — that's why `reap` is a dry run u
 - If a script hardcodes its port (`"dev": "next dev -p 3000"`) and the tool ignores `$PORT`, put
   `'{port}'` in the command yourself; devsnooze reports a boot timeout with this hint otherwise.
 - The first request after sleep pays the cold start (Next.js: ~10–15 s to compile a page).
+- Don't point other local services (stubs, mocks, a second dev server) at the port devsnooze holds: the
+  proxy owns the public port, so they fail with "address already in use". Give them `{port}` or their own port.
 - Tested on macOS (real use) and Linux (CI). On Linux memory is RSS; macOS uses phys_footprint.
 
 ## Claude Code plugin

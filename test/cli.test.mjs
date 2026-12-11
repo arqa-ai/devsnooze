@@ -16,6 +16,10 @@ const cliAsync = async (...a) => (await promisify(execFile)('node', [BIN, ...a],
 
 test('--help', () => assert.match(cli('--help'), /devsnooze run/));
 
+test('<command> --help prints help instead of "unknown option"', () => {
+  for (const c of ['run', 'ps', 'reap', 'stop']) assert.match(cli(c, '--help'), /devsnooze run/);
+});
+
 test('run → ps shows it → stop ends it', async () => {
   const port = await freePort();
   const p = spawn('node', [BIN, 'run', '-p', String(port), '--idle', '5s', '--', 'node', FIXTURE], { env, stdio: ['ignore', 'ignore', 'pipe'] });

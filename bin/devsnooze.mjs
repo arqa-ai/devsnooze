@@ -121,6 +121,11 @@ async function cmdStop(args) {
 }
 
 const [cmd, ...rest] = process.argv.slice(2);
+const ownArgs = rest.slice(0, rest.includes('--') ? rest.indexOf('--') : rest.length);
+if (['run', 'ps', 'reap', 'stop'].includes(cmd) && ownArgs.some((a) => a === '-h' || a === '--help')) {
+  console.log(HELP);
+  process.exit(0);
+}
 const table = { run: cmdRun, ps: cmdPs, reap: cmdReap, stop: cmdStop };
 if (!cmd || cmd === '-h' || cmd === '--help' || cmd === 'help') console.log(HELP);
 else if (cmd === '-v' || cmd === '--version') console.log(VERSION);
